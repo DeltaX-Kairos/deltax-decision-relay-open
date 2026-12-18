@@ -404,6 +404,9 @@ export function createRelayAgent({
       if (turnState.captureError) {
         throw turnState.captureError;
       }
+      if (!turnState.remoteCallSucceeded && !turnState.remoteCallFailed && extractModelText(turnResult).trim()) {
+        return { decision: null, summary: sanitizeAdvisorySummary(extractModelText(turnResult)) };
+      }
       if (!turnState.remoteCallSucceeded || turnState.remoteCallFailed) {
         throw new RelayError("Remote supplier call did not complete successfully.");
       }

@@ -50,6 +50,7 @@ const el = {
   laneBadge: document.getElementById('lane-badge'),
   laneInputs: Array.from(document.querySelectorAll('input[name="lane"]')),
   hostedLabel: document.getElementById('hosted-label'),
+  btnHosted: document.getElementById('btn-hosted'),
   btnDownload: document.getElementById('btn-download'),
   btnReset: document.getElementById('btn-reset'),
   btnRetryConfig: document.getElementById('btn-retry-config'),
@@ -200,6 +201,8 @@ function updateControlsDisabled() {
       input.disabled = busy || !ready;
     }
   }
+  el.btnHosted.hidden = !hostedOk || state.config.routerMode !== 'provider';
+  el.btnHosted.disabled = busy || !ready || el.btnHosted.hidden;
   el.btnReset.disabled = busy || !ready;
   el.btnDownload.disabled = busy || !state.lastEvidence;
   el.runStatusPill.textContent = busy ? 'Running…' : (ready ? 'Ready' : 'Unconfigured');
@@ -653,6 +656,15 @@ async function runCoordinatorPhase(phase) {
       receipt: priorReceipt,
       kind: state.lane
     });
+    if (!result.decision) {
+      resetOutcomeView();
+      state.lastEvidence = null;
+      el.outcomeStatusBadge.textContent = 'No verified quote';
+      el.outcomeReason.textContent = result.summary;
+      el.receiptReason.textContent = 'The buyer replied without a supplier quote. No decision was issued.';
+      announce(el.receiptReason.textContent);
+      return;
+    }
     renderRunResult(phase, priorReceipt, result);
   } catch (err) {
     resetOutcomeView();
@@ -791,6 +803,11 @@ function bindEvents() {
     });
   }
 
+  el.btnHosted.addEventListener('click', () => {
+    const hosted = el.laneInputs.find(input => input.value === 'hosted');
+    if (!hosted.checked) hosted.click();
+    if (state.lane === 'hosted') runCoordinatorPhase('initial');
+  });
   el.btnReset.addEventListener('click', resetActiveLane);
   el.btnDownload.addEventListener('click', downloadEvidence);
   el.btnRetryConfig.addEventListener('click', loadConfig);

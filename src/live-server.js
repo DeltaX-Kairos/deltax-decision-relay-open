@@ -653,6 +653,8 @@ export async function createRelayPair(options = {}) {
         const bodyText = buyerArtifacts.get(normalizedPath);
         res.writeHead(200, {
           'Content-Type': 'application/json; charset=utf-8',
+          'Access-Control-Allow-Origin': '*',
+          'Cross-Origin-Resource-Policy': 'cross-origin',
           'Cache-Control': 'no-store',
           'X-Content-Type-Options': 'nosniff',
           'Referrer-Policy': 'no-referrer'

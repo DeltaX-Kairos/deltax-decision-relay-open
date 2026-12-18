@@ -379,7 +379,7 @@ export function createRouter({
 
     if (fixtureOnly) {
       const prompt = /^Read fictional quote for EQ-CRIT-01 x1 us-west in case (initial|unchanged|unrelated|delay|unavailable)[.]$/;
-      const knownTools = new Set(['relay_supplier', 'fulfillment_agent', 'mcp_get_quote_snapshot', 'website_read_workflow']);
+      const knownTools = new Set(['relay_supplier', 'fulfillment_agent', 'mcp_get_quote_snapshot', 'website_read_workflow', 'website_read_phase']);
       const messages = validated.payload.messages;
       const requests = messages.filter(message => message.role === 'user');
       const hasUnexpectedTool = (validated.payload.tools ?? []).some(tool => !knownTools.has(tool.function.name));

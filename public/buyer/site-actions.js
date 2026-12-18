@@ -32,11 +32,20 @@ export function setWorkflowPhase(phase, review = null) {
   reviewCurrentEvidence = review;
 }
 
-function registerReadWorkflow(target) {
+function registerWorkflowActions(target) {
   const registerFn = typeof target === "function" ? target : target?.register;
   if (typeof registerFn !== "function") {
     throw new TypeError("Action registration requires a register function.");
   }
+  registerFn({
+    name: "read_phase",
+    description: "Read the buyer's current quote review phase and workflow state.",
+    effect: "read",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    execute() {
+      return { ...WORKFLOW_STATES[currentPhase] };
+    },
+  });
   registerFn({
     name: "read_workflow",
     description: "Review the scoped supplier evidence and verify the current decision receipt.",
@@ -56,11 +65,11 @@ function registerReadWorkflow(target) {
 }
 
 export function register(target) {
-  return registerReadWorkflow(target);
+  return registerWorkflowActions(target);
 }
 
 export function registerActions(target) {
-  return registerReadWorkflow(target);
+  return registerWorkflowActions(target);
 }
 
-export default registerReadWorkflow;
+export default registerWorkflowActions;

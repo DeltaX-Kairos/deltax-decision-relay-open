@@ -36,7 +36,11 @@ export function buildAgentArtifacts({ buyerOrigin, supplierOrigin, routerMode, m
   const llmRouter =
     routerMode === "fixture"
       ? { base_url: "browser://mock", mock: true }
-      : { base_url: `${normalizedBuyerOrigin}/api/router/v1`, browser_reference_fallback: true };
+      : {
+          base_url: `${normalizedBuyerOrigin}/api/router/v1`,
+          publisher_funded: true,
+          browser_reference_fallback: true,
+        };
   const modelName = routerMode === "fixture" ? FIXTURE_MODEL : model.trim();
 
   const buyerManifest = {
@@ -59,8 +63,8 @@ export function buildAgentArtifacts({ buyerOrigin, supplierOrigin, routerMode, m
     actions: {
       version: 1,
       module: "./site-actions.js",
-      agentTools: ["read_workflow"],
-      agentToolOwners: { read_workflow: "fulfillment_agent" },
+      agentTools: ["read_phase", "read_workflow"],
+      agentToolOwners: { read_phase: "relay_buyer", read_workflow: "fulfillment_agent" },
     },
   };
 
@@ -88,6 +92,7 @@ export function buildAgentArtifacts({ buyerOrigin, supplierOrigin, routerMode, m
         },
         instructions: [
           "You are the Decision Relay buyer coordinator.",
+          "Use website_read_phase to check the current case if needed. Only the supplier can provide quotes.",
           "Step 1: Always call relay_supplier first with {\"request\": <exact user prompt>}. Forward only the exact prompt string with no added context, budget, or prior results.",
           "Step 2: Wait for the supplier result, then call fulfillment_agent with {\"request\": <exact user prompt>} to check the current workflow state.",
           "Step 3: Provide a concise advisory summary based solely on observed tool outputs without inventing quotes, prices, or signatures.",

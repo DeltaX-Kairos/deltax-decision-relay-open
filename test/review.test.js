@@ -665,6 +665,17 @@ test('live-server enforces config, cookies, origin, host, path traversal, and su
   try {
     const cfgRes = await fetch(`${pair.buyerOrigin}/api/config`);
     assert.equal(cfgRes.status, 200);
+    assert.equal(cfgRes.headers.get('access-control-allow-origin'), null);
+    for (const file of ['agent-manifest.json', 'buyer.network.json', 'links.json']) {
+      const response = await fetch(`${pair.buyerOrigin}/${file}`, {
+        headers: { Origin: 'https://visitor.example' }
+      });
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('access-control-allow-origin'), '*');
+      assert.equal(response.headers.get('access-control-allow-credentials'), null);
+      assert.equal(response.headers.get('set-cookie'), null);
+      await response.json();
+    }
     const setCookie = cfgRes.headers.get('set-cookie') || '';
     assert.match(setCookie, /relay_session=/);
     assert.match(setCookie, /HttpOnly/);
